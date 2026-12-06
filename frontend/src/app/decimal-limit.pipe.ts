@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'decimalLimit'
+  name: 'decimalLimit',
+  standalone: false
 })
 export class DecimalLimitPipe implements PipeTransform {
   transform(value: number): string {

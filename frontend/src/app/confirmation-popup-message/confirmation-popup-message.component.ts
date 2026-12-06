@@ -8,7 +8,8 @@ import { environment } from '../../environment';
 @Component({
   selector: 'app-confirmation-popup-message',
   templateUrl: './confirmation-popup-message.component.html',
-  styleUrls: ['./confirmation-popup-message.component.css']
+  styleUrls: ['./confirmation-popup-message.component.css'],
+  standalone: false
 })
 export class ConfirmationPopupMessageComponent {
   user: any;

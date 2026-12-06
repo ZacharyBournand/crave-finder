@@ -12,6 +12,7 @@ import { environment } from '../../environment';
   selector: 'app-menu',
   templateUrl: './menu.component.html',
   styleUrls: ['./menu.component.css'],
+  standalone: false
 })
 export class MenuComponent implements OnInit{
   // Array to store the current index of each category's displayed dishes

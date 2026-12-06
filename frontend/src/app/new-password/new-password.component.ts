@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
   templateUrl: './new-password.component.html',
   styleUrls: ['./new-password.component.css'],
   providers: [HttpClient],
+  standalone: false
 })
 export class NewPasswordComponent {
   // Response message displayed in the template

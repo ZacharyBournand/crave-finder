@@ -8,6 +8,7 @@ import { environment } from '../../environment';
   selector: 'app-user-registration',
   templateUrl: './user-registration.component.html',
   styleUrls: ['./user-registration.component.css'],
+  standalone: false
 })
 
 export class UserRegistrationComponent {

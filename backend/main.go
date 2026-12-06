@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/rand"
 	"database/sql"
 	"encoding/json"
 	f "fmt"
@@ -31,11 +32,6 @@ type User struct {
 type RegisterResponse struct {
 	Message string `json:"message"`
 }
-
-const (
-	// Client ID: jkrOVBPJM5ogNZ2Qi8Teow
-	apiKey = "HUxlll0htBVSD5FPuV4fkOK7Ss8pZHpy7nv-mJ4rEsZIW2AcGi6Q8As3FAy21qvLnItAXhrrEsfqxoW_tcXq5SVEgxJUKDQdyBy7cmlVtRje6qwt6qZisTITHzUjZHYx"
-)
 
 type Dish struct {
 	Name        string `json:"name"`
@@ -69,16 +65,37 @@ type Rating struct {
 	Username   string `json:"username"`
 }
 
-// Pass the key in via an environment variable to avoid accidentally commi
-var store = sessions.NewCookieStore([]byte("super-secret"))
+var store *sessions.CookieStore
+
+func getSessionStore() *sessions.CookieStore {
+	if store != nil {
+		return store
+	}
+	if secret := os.Getenv("SESSION_SECRET"); secret != "" {
+		store = sessions.NewCookieStore([]byte(secret))
+		return store
+	}
+	// Fallback ephemeral key for unit tests that invoke handlers without main().
+	key := make([]byte, 32)
+	if _, err := rand.Read(key); err != nil {
+		log.Fatal("Failed to generate ephemeral session key:", err)
+	}
+	store = sessions.NewCookieStore(key)
+	return store
+}
 
 func main() {
 	var err error
 
-	err = godotenv.Load()
-	if err != nil {
-		log.Fatal("Error loading .env file")
+	if err = godotenv.Load(); err != nil && !os.IsNotExist(err) {
+		log.Fatal("Error loading .env file:", err)
 	}
+
+	sessionSecret := os.Getenv("SESSION_SECRET")
+	if sessionSecret == "" {
+		log.Fatal("SESSION_SECRET environment variable must be set")
+	}
+	store = sessions.NewCookieStore([]byte(sessionSecret))
 
 	dbUsername := os.Getenv("DB_USERNAME")
 	dbPassword := os.Getenv("DB_PASSWORD")
@@ -164,6 +181,13 @@ func searchRestaurantsHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		f.Println(err)
 		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	apiKey := os.Getenv("YELP_API_KEY")
+	if apiKey == "" {
+		log.Println("YELP_API_KEY environment variable is not set")
+		http.Error(w, "Search service unavailable", http.StatusInternalServerError)
 		return
 	}
 
@@ -465,7 +489,7 @@ func loginAuthHandler(w http.ResponseWriter, r *http.Request) {
 	// Display a successful message if there are no errors
 	if err == nil {
 		// Create a session
-		session, _ := store.Get(r, "session")
+		session, _ := getSessionStore().Get(r, "session")
 		session.Values["id"] = id
 		// Save before the execution
 		session.Save(r, w)
@@ -484,7 +508,7 @@ func logoutHandler(w http.ResponseWriter, r *http.Request) {
 	f.Println("logoutHandler running")
 
 	// Look for a cookie named 'session'
-	session, _ := store.Get(r, "session")
+	session, _ := getSessionStore().Get(r, "session")
 	// Delete the value with the key 'id'
 	delete(session.Values, "id")
 	// Save the changes made

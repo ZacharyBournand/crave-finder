@@ -9,7 +9,8 @@ import { environment } from 'src/environment';
 @Component({
   selector: 'app-rate-menu',
   templateUrl: './rate-menu.component.html',
-  styleUrls: ['./rate-menu.component.css']
+  styleUrls: ['./rate-menu.component.css'],
+  standalone: false
 })
 export class RateMenuComponent {
   form: FormGroup;

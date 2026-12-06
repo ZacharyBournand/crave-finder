@@ -1,2 +1,2 @@
 # Go runtime version
-runtime: go120
+runtime: go126

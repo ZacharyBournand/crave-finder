@@ -7,7 +7,8 @@ import { environment } from '../../environment';
 @Component({
   selector: 'app-user-settings',
   templateUrl: './user-settings.component.html',
-  styleUrls: ['./user-settings.component.css']
+  styleUrls: ['./user-settings.component.css'],
+  standalone: false
 })
 
 export class UserSettingsComponent {

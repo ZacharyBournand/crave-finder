@@ -7,32 +7,46 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
 	_ "github.com/go-sql-driver/mysql"
+	"github.com/joho/godotenv"
 )
 
+func openTestDB(t *testing.T) *sql.DB {
+	t.Helper()
+	_ = godotenv.Load()
+
+	dbUsername := os.Getenv("DB_USERNAME")
+	dbPassword := os.Getenv("DB_PASSWORD")
+	dbHost := os.Getenv("DB_HOST")
+	dbPort := os.Getenv("DB_PORT")
+	dbName := os.Getenv("DB_NAME")
+
+	if dbUsername == "" || dbHost == "" || dbName == "" {
+		t.Skip("skipping integration test: DB_USERNAME, DB_HOST, and DB_NAME must be set")
+	}
+	if dbPort == "" {
+		dbPort = "3306"
+	}
+
+	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s", dbUsername, dbPassword, dbHost, dbPort, dbName)
+	conn, err := sql.Open("mysql", dsn)
+	if err != nil {
+		t.Fatalf("error validating sql.Open arguments: %v", err)
+	}
+	if err = conn.Ping(); err != nil {
+		conn.Close()
+		t.Fatalf("error verifying connection with db.Ping: %v", err)
+	}
+	return conn
+}
+
 func TestRegisterAuthHandler(t *testing.T) {
-	var err error
-	db, err = sql.Open("mysql", "bunny:forestLeaf35!@tcp(141.148.45.99:3306)/craveFinder")
-
-	if err != nil {
-		t.Fatalf("an error '%s' was not expected when opening a stub database connection", err)
-	}
+	db = openTestDB(t)
 	defer db.Close()
-
-	if err != nil {
-		fmt.Println("error validating sql.Open arguments")
-		panic(err.Error())
-	}
-	defer db.Close()
-
-	err = db.Ping()
-	if err != nil {
-		fmt.Println("error verifying connection with db.Ping")
-		panic(err.Error())
-	}
 
 	reqBody := []byte(`{"username": "testUser41", "password": "testPass73!"}`)
 	req, err := http.NewRequest("POST", "/registerauth", bytes.NewBuffer(reqBody))
@@ -72,20 +86,8 @@ func TestRegisterAuthHandler(t *testing.T) {
 }
 
 func TestLoginAuthHandler(t *testing.T) {
-	var err error
-	db, err = sql.Open("mysql", "bunny:forestLeaf35!@tcp(141.148.45.99:3306)/craveFinder")
-
-	if err != nil {
-		fmt.Println("error validating sql.Open arguments")
-		panic(err.Error())
-	}
+	db = openTestDB(t)
 	defer db.Close()
-
-	err = db.Ping()
-	if err != nil {
-		fmt.Println("error verifying connection with db.Ping")
-		panic(err.Error())
-	}
 
 	// Create a mock HTTP request
 	reqBody := []byte(`{"username":"helloFriend67","password":"testNow49!"}`)
@@ -146,6 +148,11 @@ func TestLogoutHandler(t *testing.T) {
 }
 
 func TestSearchRestaurantsHandler(t *testing.T) {
+	_ = godotenv.Load()
+	if os.Getenv("YELP_API_KEY") == "" {
+		t.Skip("skipping integration test: YELP_API_KEY must be set")
+	}
+
 	// Create a new request with the desired query parameters
 	req, err := http.NewRequest("GET", "/search?location=Miami&term=pizza", nil)
 	if err != nil {
@@ -193,20 +200,8 @@ func TestSearchRestaurantsHandler(t *testing.T) {
 }
 
 func TestStoringRatings(t *testing.T) {
-	var err error
-	db, err = sql.Open("mysql", "bunny:forestLeaf35!@tcp(141.148.45.99:3306)/craveFinder")
-
-	if err != nil {
-		fmt.Println("error validating sql.Open arguments")
-		panic(err.Error())
-	}
+	db = openTestDB(t)
 	defer db.Close()
-
-	err = db.Ping()
-	if err != nil {
-		fmt.Println("error verifying connection with db.Ping")
-		panic(err.Error())
-	}
 
 	// Create a mock HTTP request with query parameters
 	req := httptest.NewRequest("POST", "/storeRatingAuth?restaurant=test_restaurant&dish=test_dish&rating=5&user_id=test_user", nil)
@@ -231,18 +226,8 @@ func TestStoringRatings(t *testing.T) {
 }
 
 func TestAddDishHandler(t *testing.T) {
-	var err error
-	db, err = sql.Open("mysql", "bunny:forestLeaf35!@tcp(141.148.45.99:3306)/craveFinder")
-
-	if err != nil {
-		t.Fatal("error validating sql.Open arguments:", err)
-	}
+	db = openTestDB(t)
 	defer db.Close()
-
-	err = db.Ping()
-	if err != nil {
-		t.Fatal("error verifying connection with db.Ping:", err)
-	}
 
 	// Setup mock request with query parameters
 	req, err := http.NewRequest("GET", "/add-dish?name=Lokal&category=testiCategory&dishname=testiDish&price=10.3&description=testiDescription", nil)
@@ -274,21 +259,11 @@ func TestAddDishHandler(t *testing.T) {
 }
 
 func TestRemoveDishHandler(t *testing.T) {
-	var err error
-	db, err = sql.Open("mysql", "bunny:forestLeaf35!@tcp(141.148.45.99:3306)/craveFinder")
-
-	if err != nil {
-		t.Fatal("error validating sql.Open arguments:", err)
-	}
+	db = openTestDB(t)
 	defer db.Close()
 
-	err = db.Ping()
-	if err != nil {
-		t.Fatal("error verifying connection with db.Ping:", err)
-	}
-
 	// Add a dish to the database for testing purposes
-	_, err = db.Exec("INSERT INTO craveFinder.Lokal (DishName, DishPrice, DishDescription, DishRating, DishCategory) VALUES ('testingDish', 10.1, 'testingDescription', 0, 'testingCategory')")
+	_, err := db.Exec("INSERT INTO craveFinder.Lokal (DishName, DishPrice, DishDescription, DishRating, DishCategory) VALUES ('testingDish', 10.1, 'testingDescription', 0, 'testingCategory')")
 	if err != nil {
 		t.Fatal("error inserting test data into the database:", err)
 	}

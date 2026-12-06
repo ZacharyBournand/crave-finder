@@ -8,7 +8,8 @@ import { environment } from '../../environment';
 @Component({
   selector: 'app-dish-ratings',
   templateUrl: './dish-ratings.component.html',
-  styleUrls: ['./dish-ratings.component.css']
+  styleUrls: ['./dish-ratings.component.css'],
+  standalone: false
 })
 export class DishRatingsComponent implements OnInit {
   // Array to store the ratings

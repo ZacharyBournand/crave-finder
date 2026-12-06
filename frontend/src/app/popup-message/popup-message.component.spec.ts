@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 
 import { PopupMessageComponent } from './popup-message.component';
 
@@ -8,6 +9,10 @@ describe('PopupMessageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [ MatDialogModule ],
+      providers: [
+        { provide: MAT_DIALOG_DATA, useValue: { message: '' } }
+      ],
       declarations: [ PopupMessageComponent ]
     })
     .compileComponents();

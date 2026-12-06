@@ -9,7 +9,8 @@ import { environment } from '../../environment';
 @Component({
   selector: 'app-search-result',
   templateUrl: './search-result.component.html',
-  styleUrls: ['./search-result.component.css']
+  styleUrls: ['./search-result.component.css'],
+  standalone: false
 })
 export class SearchResultComponent implements OnInit {
   // Holds the location entered by the user

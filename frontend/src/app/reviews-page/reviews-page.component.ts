@@ -7,7 +7,8 @@ import { environment } from '../../environment';
 @Component({
   selector: 'app-reviews-page',
   templateUrl: './reviews-page.component.html',
-  styleUrls: ['./reviews-page.component.css']
+  styleUrls: ['./reviews-page.component.css'],
+  standalone: false
 })
 export class ReviewsPageComponent {
   // Array to store the user's ratings
