@@ -53,10 +53,6 @@ func TestRegisterAuthHandler(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-
-	if err != nil {
-		t.Fatal(err)
-	}
 	req.Header.Set("Content-Type", "application/json")
 
 	// Create a mock HTTP response

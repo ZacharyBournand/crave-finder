@@ -815,6 +815,10 @@ func getUserRatingsHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		ratings = append(ratings, rating)
 	}
+	if err := rows.Err(); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 
 	// Send the ratings as a JSON response to the client
 	w.Header().Set("Content-Type", "application/json")
@@ -1150,6 +1154,10 @@ func dishRatingsHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		ratings = append(ratings, rating)
+	}
+	if err := rows.Err(); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
 	}
 
 	// Send the ratings as a JSON response to the client
