@@ -1,2 +1,5 @@
 # Go runtime version
 runtime: go126
+
+includes:
+  - env_variables.yaml
